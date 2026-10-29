@@ -1,0 +1,22 @@
+{
+  "name": "belle-market",
+  "version": "1.0.0",
+  "description": "Belle Food & Supermarket: online store with your own server and database",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "create-admin": "node scripts/create-admin.js",
+    "demo-data": "node scripts/demo-data.js",
+    "test": "node scripts/selftest.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.2.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "multer": "^2.0.2"
+  }
+}
