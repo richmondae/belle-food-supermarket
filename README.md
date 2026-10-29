@@ -27,6 +27,10 @@ Your own online supermarket. You run the server and you own the data: no Supabas
 
 While working on the code you can use `npm run dev` instead. It restarts the server every time you save a server file.
 
+### Static preview with VS Code Live Server
+
+Open `public/index.html` and choose **Open with Live Server**. The static preview includes sample products and a browser-local cart and demo order flow so the pages can be explored without Node.js. It does not send orders to the store, and its sample data is not shared with customers or the admin. Product management, staff login, and real order processing still require the Node.js server (`npm start`).
+
 Optional: `npm run demo-data` adds 14 sample products so you can see how the shop looks.
 `npm run demo-data -- --remove` takes them away again. The shop starts with no products, as you asked.
 

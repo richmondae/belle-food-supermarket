@@ -5,7 +5,7 @@ boot(async () => {
       <div>
         <h1>${esc(SETTINGS.hero_title || 'Good food, delivered to your door.')}</h1>
         <p>${esc(SETTINGS.hero_text || '')}</p>
-        <div class="hero-actions"><a class="btn big" href="/shop">Start shopping</a></div>
+        <div class="hero-actions"><a class="btn big" href="${pageLink('shop')}">Start shopping</a></div>
       </div>
       <img class="hero-art" src="/img/logo.png" alt="Belle Food and Supermarket logo" width="190" height="190">
     </section>
@@ -28,7 +28,7 @@ boot(async () => {
   ]);
 
   $('#cats').innerHTML = cats.map((c) =>
-    `<a class="cat card" href="/shop?category=${encodeURIComponent(c.slug)}">${esc(c.name)}</a>`).join('');
+    `<a class="cat card" href="${pageLink('shop', `?category=${encodeURIComponent(c.slug)}`)}">${esc(c.name)}</a>`).join('');
 
   if (featured.length) {
     $('#featuredSec').hidden = false;

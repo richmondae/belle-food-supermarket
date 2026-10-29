@@ -5,14 +5,14 @@ boot(async () => {
   const ids = Object.keys(cart);
 
   if (!ids.length) {
-    app.innerHTML = `<div class="empty"><h1>Your cart is empty</h1><p>Add something nice first.</p><a class="btn" href="/shop">Start shopping</a></div>`;
+    app.innerHTML = `<div class="empty"><h1>Your cart is empty</h1><p>Add something nice first.</p><a class="btn" href="${pageLink('shop')}">Start shopping</a></div>`;
     return;
   }
   const products = await fetchProductsByIds(ids);
   const items = products.filter((p) => p.stock_status !== 'out_of_stock').map((p) => ({ p, qty: cart[p.id] }));
   const gone = products.filter((p) => p.stock_status === 'out_of_stock').map((p) => p.name);
   if (!items.length) {
-    app.innerHTML = `<div class="empty"><h1>Nothing to order</h1><p>The items in your cart are no longer available.</p><a class="btn" href="/shop">Back to the shop</a></div>`;
+    app.innerHTML = `<div class="empty"><h1>Nothing to order</h1><p>The items in your cart are no longer available.</p><a class="btn" href="${pageLink('shop')}">Back to the shop</a></div>`;
     return;
   }
 
@@ -94,7 +94,7 @@ boot(async () => {
             ? `<div class="notice-inline"><b>Please transfer ${formatNaira(r.total_kobo)} to:</b><br>${r.bank_details ? esc(r.bank_details).replace(/\n/g, '<br>') : 'The store will send you the account details.'}<br><span class="muted small">Use ${esc(r.reference)} as the payment reference.</span></div>`
             : `<p>You will pay when you ${body.fulfilment === 'delivery' ? 'receive your order' : 'collect your order'}.</p>`}
           <p class="muted">Keep your order number. You can follow your order any time with your phone number.</p>
-          <p><a class="btn" href="/track?reference=${encodeURIComponent(r.reference)}">Track my order</a> <a class="btn ghost" href="/shop">Keep shopping</a></p>
+          <p><a class="btn" href="${pageLink('track', `?reference=${encodeURIComponent(r.reference)}`)}">Track my order</a> <a class="btn ghost" href="${pageLink('shop')}">Keep shopping</a></p>
         </div>`;
       window.scrollTo(0, 0);
     } catch (ex) {

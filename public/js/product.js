@@ -8,7 +8,7 @@ boot(async () => {
 
   if (!p) {
     app.innerHTML = `<div class="empty"><h1>Product not found</h1>
-      <p>It may have been removed or is not available right now.</p><a class="btn" href="/shop">Back to the shop</a></div>`;
+      <p>It may have been removed or is not available right now.</p><a class="btn" href="${pageLink('shop')}">Back to the shop</a></div>`;
     return;
   }
 

@@ -40,7 +40,7 @@ function initChat() {
       const reply = await api('/api/ai/chat', { method: 'POST', body: { message: q } });
       waiting.className = 'msg belle';
       waiting.innerHTML = `<div>${esc(reply.reply)}</div>` + reply.products.map((p) =>
-        `<a class="msg-product" href="/product?slug=${encodeURIComponent(p.slug)}">${esc(p.name)} <b>${formatNaira(p.price_kobo)}</b></a>`).join('');
+        `<a class="msg-product" href="${pageLink('product', `?slug=${encodeURIComponent(p.slug)}`)}">${esc(p.name)} <b>${formatNaira(p.price_kobo)}</b></a>`).join('');
     } catch (err) {
       waiting.className = 'msg belle';
       waiting.textContent = err.message || 'Sorry, I am having trouble right now. You can still search the shop.';

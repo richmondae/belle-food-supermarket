@@ -29,6 +29,7 @@ const STATUS_LABEL = {
 
 /* Talk to the server. Throws an Error with a friendly message if something fails. */
 async function api(path, { method = 'GET', body, form } = {}) {
+  if (STATIC_PREVIEW) return staticApi(path, { method, body, form });
   const headers = { 'X-Requested-With': 'fetch' };
   let payload;
   if (form) payload = form;
@@ -40,6 +41,10 @@ async function api(path, { method = 'GET', body, form } = {}) {
   try { data = await res.json(); } catch (e) { /* no body */ }
   if (!res.ok) { const err = new Error((data && data.error) || 'Something went wrong. Please try again.'); err.status = res.status; throw err; }
   return data;
+}
+
+function pageLink(name, query = '') {
+  return STATIC_PREVIEW ? `${name}.html${query}` : `/${name}${query}`;
 }
 
 /* ---------- light / dark mode ---------- */
@@ -78,7 +83,7 @@ function renderHeader() {
     ${SETTINGS.announcement ? `<div class="announce">${esc(SETTINGS.announcement)}</div>` : ''}
     <header class="header">
       <div class="container header-row">
-        <a href="/" class="logo" aria-label="${esc(SETTINGS.store_name)} home">
+        <a href="${pageLink('index')}" class="logo" aria-label="${esc(SETTINGS.store_name)} home">
           <img src="/img/logo-192.png" alt="" width="46" height="46">
           <span>Belle <small>Food &amp; Supermarket</small></span>
         </a>
@@ -87,7 +92,7 @@ function renderHeader() {
           <button class="btn" type="submit">Search</button>
         </form>
         <nav class="nav">
-          <a class="btn ghost" href="/track">Track order</a>
+          <a class="btn ghost" href="${pageLink('track')}">Track order</a>
           <button class="btn ghost icon" id="themeBtn"></button>
           <button class="btn" id="cartBtn" aria-label="Open cart">🛒 Cart <span class="pill" id="cartCount">0</span></button>
         </nav>
@@ -96,7 +101,7 @@ function renderHeader() {
   $('#searchForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const term = $('#searchInput').value.trim();
-    location.href = term ? `/shop?q=${encodeURIComponent(term)}` : '/shop';
+    location.href = pageLink('shop', term ? `?q=${encodeURIComponent(term)}` : '');
   });
   $('#themeBtn').addEventListener('click', toggleTheme);
   $('#cartBtn').addEventListener('click', () => openCart());
@@ -110,7 +115,7 @@ function renderFooter() {
     <footer class="footer"><div class="container">
       <b>${esc(SETTINGS.store_name)}</b>
       ${bits.length ? `<span class="muted">${bits.join(' · ')}</span>` : ''}
-      <span class="muted small"><a href="/track">Track an order</a> · <a href="/admin">Staff login</a></span>
+      <span class="muted small"><a href="${pageLink('track')}">Track an order</a>${STATIC_PREVIEW ? '' : ` · <a href="/admin">Staff login</a>`}</span>
     </div></footer>`;
 }
 
@@ -141,7 +146,7 @@ function productCardHTML(p) {
   const out = p.stock_status === 'out_of_stock';
   const onSale = p.compare_at_price_kobo != null && p.compare_at_price_kobo > p.price_kobo;
   const meta = [p.brand, p.pack_size || p.unit].filter(Boolean).join(' · ');
-  const link = `/product?slug=${encodeURIComponent(p.slug)}`;
+  const link = pageLink('product', `?slug=${encodeURIComponent(p.slug)}`);
   return `
     <article class="card product">
       <a class="product-img" href="${link}" aria-label="${esc(p.name)}">

@@ -77,7 +77,7 @@ async function renderCart() {
 
   if (!ids.length) {
     drawer.innerHTML = `${head}<div class="drawer-body"><div class="empty small-empty">
-      <p>Your basket is empty. Let’s fill it!</p><a class="btn" href="/shop">Start shopping</a></div></div>`;
+      <p>Your basket is empty. Let’s fill it!</p><a class="btn" href="${pageLink('shop')}">Start shopping</a></div></div>`;
     return;
   }
   drawer.innerHTML = `${head}<div class="drawer-body"><p class="muted">Checking prices…</p></div>`;
@@ -113,6 +113,6 @@ async function renderCart() {
     <div class="drawer-foot">
       <div class="row"><span>Subtotal</span><b>${formatNaira(subtotal)}</b></div>
       <p class="muted small">Delivery fee is shown at checkout.</p>
-      <a class="btn full" href="/checkout">Checkout</a>
+      <a class="btn full" href="${pageLink('checkout')}">Checkout</a>
     </div>`;
 }
