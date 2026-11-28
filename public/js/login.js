@@ -2,7 +2,7 @@
 boot(async () => {
   const app = $('#app');
   if (STATIC_PREVIEW) {
-    app.innerHTML = `<div class="card auth-message"><h1>Sign in to your Belle account</h1><p>This browser preview cannot sign you in. Start the store server with <code>npm start</code>, then use the running app at <a href="http://localhost:3000/login">localhost:3000/login</a>.</p><a class="btn" href="${pageLink('index')}">Back to the shop</a></div>`;
+    app.innerHTML = `<div class="card auth-message"><h1>Customer sign-in is preview-only</h1><p>This shared storefront is a static preview. Customer accounts and saved orders are available when the full Node.js store server is running.</p><a class="btn" href="${pageLink('index')}">Back to the shop</a></div>`;
     return;
   }
   if (CUSTOMER) { location.href = pageLink('account'); return; }

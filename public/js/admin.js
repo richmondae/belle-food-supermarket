@@ -1,7 +1,7 @@
 /* Store admin: dashboard, prices and stock, products, categories, orders, settings, account. */
 boot(async () => {
   if (STATIC_PREVIEW) {
-    $('#app').innerHTML = `<div class="card panel"><h1>Staff tools need the Node.js server</h1><p>The Live Server preview is for browsing the sample shop. Admin logins, product edits, stock and orders require the app server.</p><p>Start the full app with <code>npm start</code>, then open <a href="http://localhost:3000/admin">http://localhost:3000/admin</a>.</p></div>`;
+    $('#app').innerHTML = `<div class="card panel"><h1>Admin tools are preview-only</h1><p>This shared storefront is a static preview. Staff login, product editing, stock and order management require the full Node.js store server.</p><p>For a local full version, start it with <code>npm start</code> and open <code>http://localhost:3000/admin</code>.</p><a class="btn" href="${pageLink('index')}">Back to the shop</a></div>`;
     return;
   }
   try {

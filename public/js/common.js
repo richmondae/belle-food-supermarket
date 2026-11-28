@@ -101,7 +101,7 @@ function renderHeader() {
           <a class="btn ghost" href="${pageLink('shop')}">Shop</a>
           ${CUSTOMER
             ? `<a class="btn ghost" href="${pageLink('account')}">My account</a><button class="btn ghost" id="customerLogoutBtn" type="button">Sign out</button>`
-            : `<a class="btn ghost" href="${STATIC_PREVIEW ? 'http://localhost:3000/login' : pageLink('login')}">Sign in</a><a class="btn ghost" href="${STATIC_PREVIEW ? 'http://localhost:3000/signup' : pageLink('signup')}">Create account</a>`}
+            : `<a class="btn ghost" href="${pageLink('login')}">Sign in</a><a class="btn ghost" href="${pageLink('signup')}">Create account</a>`}
           <a class="btn ghost" href="${pageLink('track')}">Track order</a>
           <button class="btn" id="cartBtn" aria-label="Open cart">🛒 Cart <span class="pill" id="cartCount">0</span></button>
         </nav>
@@ -134,8 +134,8 @@ function renderFooter() {
         <a href="${pageLink('index')}">Home</a>
         <a href="${pageLink('shop')}">Shop products</a>
         <a href="${pageLink('track')}">Track an order</a>
-        ${CUSTOMER ? `<a href="${pageLink('account')}">My account</a>` : `<a href="${STATIC_PREVIEW ? 'http://localhost:3000/login' : pageLink('login')}">Customer sign in</a><a href="${STATIC_PREVIEW ? 'http://localhost:3000/signup' : pageLink('signup')}">Create account</a>`}
-        <a href="${STATIC_PREVIEW ? 'http://localhost:3000/admin' : '/admin'}">Staff / admin sign in</a>
+        ${CUSTOMER ? `<a href="${pageLink('account')}">My account</a>` : `<a href="${pageLink('login')}">Customer sign in</a><a href="${pageLink('signup')}">Create account</a>`}
+        <a href="${STATIC_PREVIEW ? pageLink('admin') : '/admin'}">Staff / admin sign in</a>
       </nav>
     </div></footer>`;
 }
