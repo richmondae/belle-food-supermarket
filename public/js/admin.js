@@ -5,8 +5,8 @@ boot(async () => {
     return;
   }
   try {
-    await api('/api/admin/me');
-    showAdmin();
+    const staff = await api('/api/admin/me');
+    showAdmin(staff.username);
   } catch (e) {
     if (e.status === 401) showLogin(); else throw e;
   }
@@ -26,11 +26,12 @@ function showLogin() {
       <button class="btn full">Log in</button>
       <p class="muted small">No login yet? Run <code>npm run create-admin</code> on the computer that runs the shop.</p>
     </form>`;
+  bindPasswordVisibility($('#loginForm'));
   $('#loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      await api('/api/admin/login', { method: 'POST', body: { username: $('#lUser').value, password: $('#lPass').value } });
-      showAdmin();
+      const staff = await api('/api/admin/login', { method: 'POST', body: { username: $('#lUser').value, password: $('#lPass').value } });
+      showAdmin(staff.username);
     } catch (ex) { $('#lErr').textContent = ex.message; $('#lErr').hidden = false; }
   });
 }
@@ -39,15 +40,33 @@ function showLogin() {
 const TABS = [['dashboard', 'Dashboard'], ['products', 'Prices and stock'], ['form', 'Add product'], ['categories', 'Categories'], ['orders', 'Orders'], ['settings', 'Store settings'], ['account', 'Account']];
 const VIEWS = { dashboard: viewDashboard, products: viewProducts, form: () => viewProductForm(), categories: viewCategories, orders: viewOrders, settings: viewSettings, account: viewAccount };
 
-function showAdmin() {
+function showAdmin(username) {
+  clearInterval(adminSessionTimer);
   $('#app').innerHTML = `
-    <div class="row"><h1>Store admin</h1><button class="btn ghost" id="logoutBtn">Log out</button></div>
+    <div class="row"><div><h1>Store admin</h1><p class="muted small">Signed in as <b>${esc(username)}</b>. Admin sessions expire after one hour.</p></div><button class="btn ghost" id="logoutBtn">Log out</button></div>
     <div class="chips" id="tabs">${TABS.map(([k, label]) => `<button class="chip" data-tab="${k}">${label}</button>`).join('')}</div>
     <div id="adminBody"></div>`;
   $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
-  $('#logoutBtn').addEventListener('click', async () => { await api('/api/admin/logout', { method: 'POST', body: {} }); showLogin(); });
+  $('#logoutBtn').addEventListener('click', async () => { await api('/api/admin/logout', { method: 'POST', body: {} }); showLogin(); toast('You have signed out of the admin account.'); });
+  adminSessionTimer = setInterval(checkAdminSession, 60000);
   go('dashboard');
 }
+
+let adminSessionTimer;
+let adminSessionCheckPending = false;
+async function checkAdminSession() {
+  if (document.hidden || adminSessionCheckPending || !$('#logoutBtn')) return;
+  adminSessionCheckPending = true;
+  try { await api('/api/admin/me'); }
+  catch (e) {
+    if (e.status === 401) {
+      clearInterval(adminSessionTimer);
+      showLogin();
+      toast('Your admin session expired. Please sign in again.');
+    }
+  } finally { adminSessionCheckPending = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAdminSession(); });
 
 async function go(tab) {
   $$('#tabs .chip').forEach((c) => c.classList.toggle('on', c.dataset.tab === tab));
@@ -369,11 +388,12 @@ function viewAccount() {
       <p class="notice-inline bad" id="pwErr" hidden></p>
       <button class="btn">Change password</button>
     </form>`;
+  bindPasswordVisibility($('#pwForm'));
   $('#pwForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
       await api('/api/admin/password', { method: 'POST', body: { current: $('#pwOld').value, next: $('#pwNew').value } });
-      toast('Password changed'); $('#pwForm').reset(); $('#pwErr').hidden = true;
+      showLogin(); toast('Password changed. Please sign in again with the new password.');
     } catch (ex) { $('#pwErr').textContent = ex.message; $('#pwErr').hidden = false; }
   });
 }

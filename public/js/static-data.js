@@ -1,11 +1,13 @@
 /* Browser-only sample data for opening the pages with VS Code Live Server. */
-const STATIC_PREVIEW = location.protocol === 'file:' || location.pathname.toLowerCase().endsWith('.html');
+// Whether this is a browser-only preview is resolved by common.js against the API.
+// A real server can serve .html URLs too, so the filename alone must not disable login.
+let STATIC_PREVIEW = location.protocol === 'file:';
 
 const STATIC_SETTINGS = {
   store_name: 'Belle Food & Supermarket', phone: '', email: '', address: '',
   hero_title: 'Good food, delivered to your door.',
   hero_text: 'Shop groceries, drinks, baby items and household essentials from Belle.',
-  announcement: 'Static preview: sample products and orders are stored only in this browser.',
+  announcement: 'Demo preview: changes stay in this browser. For sign-in, admin tools and shared products, open the store app at http://localhost:3000.',
   delivery_fee_kobo: 150000, free_delivery_above_kobo: 2000000,
   pickup_enabled: true, cod_enabled: true, transfer_enabled: true,
   bank_details: 'Demo preview only. Do not send payment.',
@@ -30,11 +32,12 @@ const STATIC_PRODUCT_SEEDS = [
 ].map(([category, name, price, stock, featured], i) => {
   const cat = STATIC_CATEGORIES.find((c) => c.name === category);
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-demo';
+  const imageUrl = `/img/products/${slug.replace(/-demo$/, '')}.svg`;
   return {
     id: i + 1, sku: `DEMO-${i + 1}`, name, slug, description: '', category_id: cat.id,
     category_name: cat.name, category_slug: cat.slug, brand: '', unit: 'each', pack_size: '',
     price_kobo: price, compare_at_price_kobo: null, is_featured: !!featured, stock,
-    created_at: new Date(Date.now() - i * 86400000).toISOString(), image_url: null, image_alt: name, images: [],
+    created_at: new Date(Date.now() - i * 86400000).toISOString(), image_url: imageUrl, image_alt: name, images: [imageUrl],
     stock_status: stock <= 0 ? 'out_of_stock' : stock <= 5 ? 'low_stock' : 'in_stock',
   };
 });
@@ -43,7 +46,13 @@ const STATIC_PRODUCTS_KEY = 'belle_static_products_v1';
 const STATIC_ORDERS_KEY = 'belle_static_orders_v1';
 const readStatic = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } };
 const writeStatic = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* preview still works for this page */ } };
-function staticProducts() { return readStatic(STATIC_PRODUCTS_KEY, STATIC_PRODUCT_SEEDS); }
+function staticProducts() {
+  return readStatic(STATIC_PRODUCTS_KEY, STATIC_PRODUCT_SEEDS).map((product) => {
+    if (product.image_url || !String(product.sku || '').startsWith('DEMO-')) return product;
+    const image = `/img/products/${product.slug.replace(/-demo$/, '')}.svg`;
+    return { ...product, image_url: image, image_alt: product.image_alt || product.name, images: product.images?.length ? product.images : [image] };
+  });
+}
 function staticSaveProducts(products) { writeStatic(STATIC_PRODUCTS_KEY, products); }
 function staticStock(product) { return Number(product.stock) || 0; }
 function staticTimestamp() { return new Date().toISOString().slice(0, 19).replace('T', ' '); }
@@ -53,6 +62,8 @@ async function staticApi(path, { method = 'GET', body } = {}) {
   const url = new URL(path, location.href);
   const route = url.pathname.replace(/\/$/, '');
   if (route === '/api/settings') return { ...STATIC_SETTINGS };
+  if (route === '/api/auth/me') return { customer: null };
+  if (route.startsWith('/api/auth/') || route === '/api/account/orders') staticError('Customer accounts require the Node.js store server.', 503);
   if (route === '/api/categories') return STATIC_CATEGORIES;
   if (route === '/api/products') {
     const params = url.searchParams;

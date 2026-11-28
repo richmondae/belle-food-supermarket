@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" role="img" aria-label="Illustration of a grocery basket with fresh food">
+  <defs>
+    <linearGradient id="plate" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff3e9"/></linearGradient>
+    <linearGradient id="bag" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f6e8d5"/><stop offset="1" stop-color="#e4c9a5"/></linearGradient>
+    <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.7"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#4c1111" flood-opacity=".16"/></filter>
+  </defs>
+  <circle cx="265" cy="204" r="177" fill="url(#plate)"/>
+  <circle cx="390" cy="86" r="28" fill="#c62626" opacity=".12"/>
+  <circle cx="109" cy="288" r="18" fill="#d46d42" opacity=".16"/>
+  <g filter="url(#shadow)">
+    <!-- bread -->
+    <path d="M157 156c3-40 31-67 67-67 35 0 64 27 66 67" fill="#dca54f" stroke="#fff" stroke-width="7"/>
+    <path d="M179 139q16-25 32 0m12-11q16-25 32 0m7 20q13-19 26 0" fill="none" stroke="#f8dfad" stroke-width="7" stroke-linecap="round"/>
+    <!-- leafy greens -->
+    <path d="M204 187c-52-45-81-18-55 7-40-8-43 23-9 31-23 21 4 39 36 13 14 30 44 22 42-18 25-15 14-42-14-33z" fill="#588456" stroke="#fff" stroke-width="6"/>
+    <path d="M177 207q28 0 52 18m-58-9 40 2m-25-24 22 29" fill="none" stroke="#c3d49a" stroke-width="4" stroke-linecap="round"/>
+    <!-- orange -->
+    <circle cx="327" cy="168" r="43" fill="#ec8d27" stroke="#fff" stroke-width="7"/>
+    <path d="M327 125q8-15 25-12-7 15-22 16" fill="#679255" stroke="#fff" stroke-width="4"/>
+    <path d="M305 161q15-16 29-13" fill="none" stroke="#ffc56e" stroke-width="6" stroke-linecap="round"/>
+    <!-- milk carton -->
+    <path d="M348 109h57l15 21v101h-87V130z" fill="#fff" stroke="#d7dce0" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M348 109l20-22h37l0 22" fill="#e9eef0" stroke="#d7dce0" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M355 166h59v42h-59z" fill="#c62626"/>
+    <path d="M367 179h35m-35 11h25" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <!-- grocery tote -->
+    <path d="M139 216h270l-24 133q-3 14-18 14H181q-15 0-18-14z" fill="url(#bag)" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M202 226v-26q0-37 38-37t38 37v26m45 0v-26q0-37 38-37t38 37v26" fill="none" stroke="#bb8b55" stroke-width="12" stroke-linecap="round"/>
+    <path d="M169 274h213m-206 34h199m-192 33h185" fill="none" stroke="#d4b58c" stroke-width="6" opacity=".78"/>
+    <rect x="237" y="267" width="68" height="51" rx="8" fill="#c62626"/>
+    <path d="M251 283h39m-39 13h27" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

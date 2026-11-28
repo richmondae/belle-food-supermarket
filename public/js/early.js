@@ -1,7 +1,5 @@
-/* Runs first on every page: applies your saved light/dark choice and shows a message if the page fails. */
+/* Runs first on every page and shows a message if the page fails. */
 (function () {
-  try { var t = localStorage.getItem('belle_theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-
   var shown = false;
   function show(what) {
     var box = document.getElementById('app');

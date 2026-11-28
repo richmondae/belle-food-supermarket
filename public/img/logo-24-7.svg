@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 48" role="img" aria-labelledby="title desc">
+  <title id="title">Belle 24/7</title>
+  <desc id="desc">Red and white twenty-four seven service badge.</desc>
+  <rect x="1" y="1" width="130" height="46" rx="23" fill="#c62626"/>
+  <circle cx="25" cy="24" r="15" fill="#fff"/>
+  <path d="M25 14v10l7 4" fill="none" stroke="#c62626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="31" fill="#fff" font-family="Arial, sans-serif" font-size="20" font-weight="700" letter-spacing=".4">24/7</text>
+</svg>

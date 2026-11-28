@@ -348,6 +348,8 @@ router.post('/password', wrap(async (req, res) => {
   const next = String(req.body.next || '');
   if (next.length < 10) throw new AppError(400, 'Choose a new password with at least 10 characters.');
   db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?').run(auth.hashPassword(next), row.id);
+  db.prepare('DELETE FROM sessions WHERE admin_id = ?').run(row.id);
+  auth.destroySession(req, res);
   res.json({ ok: true });
 }));
 

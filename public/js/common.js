@@ -1,4 +1,4 @@
-/* Shared helpers, light/dark mode, header and footer. Loaded on every page. */
+/* Shared helpers, header and footer. Loaded on every page. */
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -47,24 +47,6 @@ function pageLink(name, query = '') {
   return STATIC_PREVIEW ? `${name}.html${query}` : `/${name}${query}`;
 }
 
-/* ---------- light / dark mode ---------- */
-function currentTheme() {
-  return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-}
-function updateThemeButton() {
-  const b = $('#themeBtn');
-  if (!b) return;
-  const dark = currentTheme() === 'dark';
-  b.textContent = dark ? '☀️' : '🌙';
-  b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-}
-function toggleTheme() {
-  const next = currentTheme() === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('belle_theme', next); } catch (e) { /* ignore */ }
-  updateThemeButton();
-}
-
 function toast(message) {
   const t = document.createElement('div');
   t.className = 'toast';
@@ -74,8 +56,28 @@ function toast(message) {
   setTimeout(() => t.remove(), 3500);
 }
 
+function bindPasswordVisibility(root = document) {
+  $$('input[type="password"]', root).forEach((input) => {
+    if (input.dataset.visibilityBound) return;
+    input.dataset.visibilityBound = '1';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'password-toggle';
+    button.textContent = 'Show password';
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => {
+      const reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      button.textContent = reveal ? 'Hide password' : 'Show password';
+      button.setAttribute('aria-pressed', String(reveal));
+    });
+    input.insertAdjacentElement('afterend', button);
+  });
+}
+
 /* ---------- page frame ---------- */
 let SETTINGS = { store_name: 'Belle Food & Supermarket' };
+let CUSTOMER = null;
 
 function renderHeader() {
   const q = new URLSearchParams(location.search).get('q') || '';
@@ -87,13 +89,20 @@ function renderHeader() {
           <img src="/img/logo-192.png" alt="" width="46" height="46">
           <span>Belle <small>Food &amp; Supermarket</small></span>
         </a>
+        <span class="service-mark" title="Belle service, 24 hours a day">
+          <img src="/img/logo-24-7.svg" alt="24/7">
+          <span>Always here for you</span>
+        </span>
         <form class="search" id="searchForm" role="search">
           <input id="searchInput" value="${esc(q)}" placeholder="Search for rice, milk, soap…" aria-label="Search products">
           <button class="btn" type="submit">Search</button>
         </form>
-        <nav class="nav">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="btn ghost" href="${pageLink('shop')}">Shop</a>
+          ${CUSTOMER
+            ? `<a class="btn ghost" href="${pageLink('account')}">My account</a><button class="btn ghost" id="customerLogoutBtn" type="button">Sign out</button>`
+            : `<a class="btn ghost" href="${STATIC_PREVIEW ? 'http://localhost:3000/login' : pageLink('login')}">Sign in</a><a class="btn ghost" href="${STATIC_PREVIEW ? 'http://localhost:3000/signup' : pageLink('signup')}">Create account</a>`}
           <a class="btn ghost" href="${pageLink('track')}">Track order</a>
-          <button class="btn ghost icon" id="themeBtn"></button>
           <button class="btn" id="cartBtn" aria-label="Open cart">🛒 Cart <span class="pill" id="cartCount">0</span></button>
         </nav>
       </div>
@@ -103,9 +112,15 @@ function renderHeader() {
     const term = $('#searchInput').value.trim();
     location.href = pageLink('shop', term ? `?q=${encodeURIComponent(term)}` : '');
   });
-  $('#themeBtn').addEventListener('click', toggleTheme);
   $('#cartBtn').addEventListener('click', () => openCart());
-  updateThemeButton();
+  $('#customerLogoutBtn')?.addEventListener('click', async () => {
+    try {
+      await api('/api/auth/logout', { method: 'POST' });
+      CUSTOMER = null;
+      renderHeader();
+      toast('You have signed out.');
+    } catch (e) { toast(e.message || 'Could not sign out.'); }
+  });
   updateCartCount();
 }
 
@@ -115,13 +130,26 @@ function renderFooter() {
     <footer class="footer"><div class="container">
       <b>${esc(SETTINGS.store_name)}</b>
       ${bits.length ? `<span class="muted">${bits.join(' · ')}</span>` : ''}
-      <span class="muted small"><a href="${pageLink('track')}">Track an order</a>${STATIC_PREVIEW ? '' : ` · <a href="/admin">Staff login</a>`}</span>
+      <nav class="footer-links small" aria-label="Helpful links">
+        <a href="${pageLink('index')}">Home</a>
+        <a href="${pageLink('shop')}">Shop products</a>
+        <a href="${pageLink('track')}">Track an order</a>
+        ${CUSTOMER ? `<a href="${pageLink('account')}">My account</a>` : `<a href="${STATIC_PREVIEW ? 'http://localhost:3000/login' : pageLink('login')}">Customer sign in</a><a href="${STATIC_PREVIEW ? 'http://localhost:3000/signup' : pageLink('signup')}">Create account</a>`}
+        <a href="${STATIC_PREVIEW ? 'http://localhost:3000/admin' : '/admin'}">Staff / admin sign in</a>
+      </nav>
     </div></footer>`;
 }
 
 /* Every page calls boot(its own function). */
 async function boot(pageFn) {
+  if (location.protocol !== 'file:') {
+    try {
+      const probe = await fetch('/api/settings', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      STATIC_PREVIEW = !probe.ok || !(probe.headers.get('content-type') || '').includes('application/json');
+    } catch (e) { STATIC_PREVIEW = true; }
+  }
   try { SETTINGS = await api('/api/settings'); } catch (e) { /* use defaults */ }
+  try { CUSTOMER = (await api('/api/auth/me')).customer || null; } catch (e) { CUSTOMER = null; }
   document.title = document.title.replace('Belle Food & Supermarket', SETTINGS.store_name || 'Belle Food & Supermarket');
   renderHeader();
   renderFooter();

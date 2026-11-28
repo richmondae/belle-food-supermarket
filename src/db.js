@@ -1,12 +1,36 @@
 // Database: one SQLite file. No separate database server to install or pay for.
 const path = require('path');
 const fs = require('fs');
-const Database = require('better-sqlite3');
+let Database = require('better-sqlite3');
+let useNodeSqlite = false;
+try {
+  // Node 22.5+ includes a synchronous SQLite driver, so local setup does not
+  // depend on a Visual Studio C++ toolchain to compile a native addon.
+  Database = require('node:sqlite').DatabaseSync;
+  useNodeSqlite = true;
+} catch (e) { /* Keep better-sqlite3 as the fallback on older supported Node versions. */ }
 
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'belle.db');
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 const db = new Database(DB_PATH);
+if (useNodeSqlite) {
+  db.pragma = (setting) => {
+    const [name, value] = setting.split('=');
+    return db.prepare(`PRAGMA ${name.trim()} = ${value.trim()}`).get();
+  };
+  db.transaction = (fn) => (...args) => {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = fn(...args);
+      db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  };
+}
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
@@ -66,6 +90,7 @@ CREATE TABLE IF NOT EXISTS orders (
   customer_name TEXT NOT NULL,
   phone TEXT NOT NULL,
   email TEXT,
+  customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL,
   fulfilment TEXT NOT NULL CHECK (fulfilment IN ('delivery','pickup')),
   address TEXT,
   notes TEXT,
@@ -115,6 +140,21 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS customers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS customer_sessions (
+  token_hash TEXT PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS customer_sessions_customer_idx ON customer_sessions(customer_id);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY,
   admin_id INTEGER,
@@ -125,6 +165,13 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `);
+
+// Add the optional account link to existing order tables without disturbing guest orders.
+const orderColumns = new Set(db.prepare('PRAGMA table_info(orders)').all().map((column) => column.name));
+if (!orderColumns.has('customer_id')) {
+  db.exec('ALTER TABLE orders ADD COLUMN customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL');
+}
+db.exec('CREATE INDEX IF NOT EXISTS orders_customer_idx ON orders(customer_id, created_at)');
 
 const DEFAULT_SETTINGS = {
   store_name: 'Belle Food & Supermarket',

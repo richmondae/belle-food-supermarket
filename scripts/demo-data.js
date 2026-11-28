@@ -2,7 +2,10 @@
 //   npm run demo-data              add the samples
 //   npm run demo-data -- --remove  delete them again (only products whose code starts with DEMO-)
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 const { db } = require('../src/db');
+const uploadsDir = process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads');
 
 if (process.argv.includes('--remove')) {
   const ids = db.prepare("SELECT id FROM products WHERE sku LIKE 'DEMO-%'").all().map((r) => r.id);
@@ -27,9 +30,20 @@ let n = 0;
 for (const [cat, name, price, stock, featured] of samples) {
   const c = db.prepare('SELECT id FROM categories WHERE name = ?').get(cat);
   const sku = 'DEMO-' + name.replace(/[^A-Za-z0-9]+/g, '').slice(0, 12).toUpperCase();
-  if (db.prepare('SELECT 1 FROM products WHERE sku = ?').get(sku)) continue;
-  db.prepare(`INSERT INTO products (sku, name, slug, category_id, price_kobo, stock, active, featured)
-              VALUES (?,?,?,?,?,?,1,?)`).run(sku, name, name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-demo', c ? c.id : null, price, stock, featured);
-  n++;
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-demo';
+  let product = db.prepare('SELECT id FROM products WHERE sku = ?').get(sku);
+  if (!product) {
+    const result = db.prepare(`INSERT INTO products (sku, name, slug, category_id, price_kobo, stock, active, featured)
+              VALUES (?,?,?,?,?,?,1,?)`).run(sku, name, slug, c ? c.id : null, price, stock, featured);
+    product = { id: result.lastInsertRowid };
+    n++;
+  }
+  const filename = `${slug.replace(/-demo$/, '').replace(/-$/, '')}.svg`;
+  const source = path.join(__dirname, '..', 'public', 'img', 'products', filename);
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  fs.copyFileSync(source, path.join(uploadsDir, filename));
+  if (!db.prepare('SELECT 1 FROM product_images WHERE product_id = ? AND filename = ?').get(product.id, filename)) {
+    db.prepare('INSERT INTO product_images (product_id, filename, sort_order) VALUES (?,?,0)').run(product.id, filename);
+  }
 }
-console.log(`Added ${n} sample products. Add real pictures from the admin page (Prices and stock > Edit).`);
+console.log(`Added ${n} sample products with illustrations; ensured all sample products have an image.`);

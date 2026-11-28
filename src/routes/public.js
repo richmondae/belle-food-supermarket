@@ -2,6 +2,7 @@
 const express = require('express');
 const { db, getSettings } = require('../db');
 const { AppError, likeTerm, toInt, rateLimit, wrap, randomCode } = require('../util');
+const { currentCustomer } = require('../customer-auth');
 
 const router = express.Router();
 
@@ -82,7 +83,7 @@ function newReference() {
   throw new AppError(500, 'Could not create an order reference. Please try again.');
 }
 
-const placeOrder = db.transaction((b, settings) => {
+const placeOrder = db.transaction((b, settings, customerId = null) => {
   // Merge repeated products into one line
   const wanted = new Map();
   for (const it of b.items) {
@@ -107,9 +108,9 @@ const placeOrder = db.transaction((b, settings) => {
   const total = subtotal + fee;
   const reference = newReference();
 
-  const info = db.prepare(`INSERT INTO orders (reference, customer_name, phone, email, fulfilment, address, notes,
-      payment_method, subtotal_kobo, delivery_fee_kobo, total_kobo) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
-    .run(reference, b.name.trim(), b.phone.trim(), (b.email || '').trim() || null, b.fulfilment,
+  const info = db.prepare(`INSERT INTO orders (reference, customer_name, phone, email, customer_id, fulfilment, address, notes,
+      payment_method, subtotal_kobo, delivery_fee_kobo, total_kobo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .run(reference, b.name.trim(), b.phone.trim(), (b.email || '').trim() || null, customerId, b.fulfilment,
       b.fulfilment === 'delivery' ? b.address.trim() : null, (b.notes || '').trim().slice(0, 300) || null,
       b.payment_method, subtotal, fee, total);
   const orderId = info.lastInsertRowid;
@@ -139,7 +140,8 @@ router.post('/orders', rateLimit('order', 20, 3600000), wrap(async (req, res) =>
   const allowed = { cod: s.cod_enabled === '1', transfer: s.transfer_enabled === '1' };
   if (!allowed[b.payment_method]) throw new AppError(400, 'Choose an available payment option.');
 
-  const result = placeOrder(b, s);
+  const customer = currentCustomer(req);
+  const result = placeOrder(b, s, customer?.id || null);
   res.status(201).json({
     ...result, payment_method: b.payment_method, status: 'pending',
     bank_details: b.payment_method === 'transfer' ? s.bank_details : null,

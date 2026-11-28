@@ -2,8 +2,9 @@
 
 Your own online supermarket. You run the server and you own the data: no Supabase, no monthly database bill.
 
-- **Website for customers:** browse, search, cart, checkout, track an order. Red and white, with light and dark mode, hover effects, and a phone-friendly layout.
+- **Website for customers:** browse, search, cart, checkout and track orders in a polished red-and-white layout that works on phones and desktops.
 - **Admin for you:** change prices in one click, add products with photos, manage stock, categories, orders and store settings.
+- **Customer accounts:** customers can register, sign in, sign out, and see orders placed while signed in. Guest checkout remains available.
 - **Ask Belle:** a shopping helper that suggests products from your shop (simple search, or real AI if you add a key).
 - **Built with:** Node.js, Express and SQLite (one database file), plus plain HTML, CSS and JavaScript pages.
 
@@ -29,7 +30,7 @@ While working on the code you can use `npm run dev` instead. It restarts the ser
 
 ### Static preview with VS Code Live Server
 
-Open `public/index.html` and choose **Open with Live Server**. The static preview includes sample products and a browser-local cart and demo order flow so the pages can be explored without Node.js. It does not send orders to the store, and its sample data is not shared with customers or the admin. Product management, staff login, and real order processing still require the Node.js server (`npm start`).
+Open `public/index.html` and choose **Open with Live Server**. The static preview includes sample products and a browser-local cart and demo order flow so the pages can be explored without Node.js. It does not send orders to the store, and its sample data is not shared with customers or the admin. Product management, staff login, customer accounts, and real order processing still require the Node.js server (`npm start`).
 
 Optional: `npm run demo-data` adds 14 sample products so you can see how the shop looks.
 `npm run demo-data -- --remove` takes them away again. The shop starts with no products, as you asked.
@@ -54,7 +55,7 @@ stock goes down the moment an order is placed, and it goes back up if you cancel
 
 | To change... | Edit this file |
 |---|---|
-| Colours (red, white, dark mode), hover effects, layout | `public/css/styles.css` (colours are at the top) |
+| Typography, red and white palette, responsive layout and component styles | `public/css/styles.css` (design tokens are at the top) |
 | Logo | replace the pictures in `public/img/` (keep the same names) |
 | Homepage layout | `public/js/home.js` (the wording itself is in admin, **Store settings**) |
 | Shop page | `public/js/shop.js` |
@@ -101,5 +102,5 @@ every admin price change is written to a log table (`audit_log`); customers can 
 ## 8. Not built yet
 
 - **Online card payments** (for example Paystack). For now customers choose pay on delivery or bank transfer, and you tick "Payment received" yourself.
-- **Customer accounts** (saved addresses, order history). Customers track orders with their order number and phone number instead.
+- **Saved customer addresses and password reset emails.** Account order history is available for orders placed while signed in; guest orders can still be tracked with the order number and phone number.
 - **Email or SMS messages** to customers, delivery zones with different fees (there is one delivery fee), and more than one admin screen for staff accounts (you can add more logins with `npm run create-admin`).

@@ -26,10 +26,10 @@ boot(async () => {
     <div class="checkout">
       <form class="card form" id="orderForm" novalidate>
         <h2 style="margin-top:0">Your details</h2>
-        <label>Full name<input id="oName" required maxlength="80" autocomplete="name"></label>
+        <label>Full name<input id="oName" required maxlength="80" autocomplete="name" value="${esc(CUSTOMER?.name || '')}"></label>
         <div class="two">
           <label>Phone number<input id="oPhone" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="0803 123 4567"></label>
-          <label>Email (optional)<input id="oEmail" type="email" maxlength="120" autocomplete="email"></label>
+          <label>Email (optional)<input id="oEmail" type="email" maxlength="120" autocomplete="email" value="${esc(CUSTOMER?.email || '')}"></label>
         </div>
 
         <h2>Delivery or pickup</h2>

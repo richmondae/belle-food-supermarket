@@ -5,7 +5,7 @@ const { db } = require('./db');
 const { AppError } = require('./util');
 
 const COOKIE = 'belle_session';
-const SESSION_DAYS = 7;
+const SESSION_MINUTES = 60;
 const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');
 
 function parseCookies(header = '') {
@@ -19,11 +19,11 @@ function parseCookies(header = '') {
 
 function createSession(res, req, adminId) {
   const token = crypto.randomBytes(32).toString('hex');
-  const expires = Date.now() + SESSION_DAYS * 86400000;
+  const expires = Date.now() + SESSION_MINUTES * 60000;
   db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
   db.prepare('INSERT INTO sessions (token_hash, admin_id, expires_at) VALUES (?, ?, ?)').run(sha(token), adminId, expires);
   const secure = process.env.COOKIE_SECURE === '1' || req.secure ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `${COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}${secure}`);
+  res.setHeader('Set-Cookie', `${COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_MINUTES * 60}${secure}`);
 }
 
 function destroySession(req, res) {
@@ -42,6 +42,7 @@ function currentAdmin(req) {
 function requireAdmin(req, res, next) {
   const admin = currentAdmin(req);
   if (!admin) return next(new AppError(401, 'Please log in.'));
+  res.setHeader('Cache-Control', 'no-store');
   // Browsers on other websites cannot add this custom header, which blocks forged requests
   if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'fetch') return next(new AppError(403, 'Blocked request.'));
   req.admin = admin;

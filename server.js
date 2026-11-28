@@ -8,6 +8,7 @@ const { AppError } = require('./src/util');
 const publicApi = require('./src/routes/public').router;
 const aiApi = require('./src/routes/ai');
 const admin = require('./src/routes/admin');
+const customer = require('./src/routes/customer');
 
 const app = express();
 app.disable('x-powered-by');
@@ -32,6 +33,7 @@ app.use(express.json({ limit: '100kb' }));
 
 app.use('/api/admin', admin.router);
 app.use('/api/ai', aiApi);
+app.use('/api', customer.router);
 app.use('/api', publicApi);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
