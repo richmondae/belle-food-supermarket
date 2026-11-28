@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: belle-food-supermarket
+    runtime: node
+    plan: 0.5c-512mb
+    buildCommand: npm ci
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DB_PATH
+        value: /var/data/belle.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+    disk:
+      name: belle-store-data
+      mountPath: /var/data
+      sizeGB: 1
