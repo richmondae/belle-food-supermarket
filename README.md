@@ -79,7 +79,10 @@ Copy `.env.example` to `.env` to change the port or switch on options. Never sha
 ## 5. Putting it on the internet
 
 You need a host that runs Node.js **and keeps files between restarts** (your database file and product pictures live on disk).
-A small VPS, or Render or Railway with a persistent disk, will work. A free host that wipes files when it sleeps will lose your products and orders.
+
+**Free option:** Oracle Cloud Always Free offers eligible VM compute and block storage that can keep this app's SQLite database and uploaded product photos. Oracle currently lists a free allowance equivalent to up to 2 OCPUs and 12 GB RAM for an Ampere A1 VM, plus up to 200 GB of block storage. The free capacity is limited to your account's home region and can be temporarily unavailable. Oracle requires a credit or eligible debit card for identity verification and may place a temporary authorization hold. Oracle may reclaim Always Free instances that meet its idle thresholds, so keep regular backups. See [Oracle's Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) and [Free Tier FAQ](https://www.oracle.com/cloud/free/faq/) for current limits and terms.
+
+This option needs more manual setup than an app platform: create an Ubuntu VM, install Node.js 22, clone this repository, configure HTTPS, and run it as a service. Keep the database and uploads on the VM's persistent boot or block volume. Do not use a host whose filesystem is erased on sleep or restart.
 
 1. Upload this folder (not `node_modules`, not `.env`) and run `npm install`, `npm run create-admin`, `npm start`.
 2. Put the site behind **https** (your host usually does this for you). Then set in `.env`: `COOKIE_SECURE=1` and, if you are behind a proxy, `TRUST_PROXY=1`.
