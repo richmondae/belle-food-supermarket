@@ -32,6 +32,10 @@ While working on the code you can use `npm run dev` instead. It restarts the ser
 
 Open `public/index.html` and choose **Open with Live Server**. The static preview includes sample products and a browser-local cart and demo order flow so the pages can be explored without Node.js. It does not send orders to the store, and its sample data is not shared with customers or the admin. Product management, staff login, customer accounts, and real order processing still require the Node.js server (`npm start`).
 
+### Share a preview on Vercel
+
+This repository includes `vercel.json` to publish the `public/` folder as a static preview. In Vercel, import `richmondae/belle-food-supermarket` from GitHub and deploy with the **Other** framework preset. Vercel will provide a shareable `*.vercel.app` preview URL. The preview uses sample products and browser-local demo data; customer authentication, staff login, and saved orders require the Node.js server and are not available in this static deployment.
+
 Optional: `npm run demo-data` adds 14 sample products so you can see how the shop looks.
 `npm run demo-data -- --remove` takes them away again. The shop starts with no products, as you asked.
 
